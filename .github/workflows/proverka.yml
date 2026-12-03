@@ -1,10 +1,19 @@
 name: Проверка словаря
+# Экономия минут (03.12): раньше шла на каждый push в любую ветку И ещё раз на PR (двойной запуск).
+# Теперь: только когда меняется словарь или скрипты; push — только в main, ветки проверяет PR.
 on:
   push:
+    branches: [main]
+    paths: ['slovar.json', 'scripts/**', '.github/workflows/proverka.yml']
   pull_request:
+    paths: ['slovar.json', 'scripts/**', '.github/workflows/proverka.yml']
+concurrency:
+  group: proverka-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/check.py
