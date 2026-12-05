@@ -45,7 +45,7 @@ def main(path, data=None):
     S = D["слова"]
     log = ROOT / "otmetki-oka.jsonl"
     seen = {(j["id"], j["at"]) for j in map(json.loads, log.read_text(encoding="utf-8").splitlines())} if log.exists() else set()
-    nov, ispr, ruchn = [], [], []
+    nov, ispr, ruchn, omo = [], [], [], []
     with log.open("a", encoding="utf-8") as L:
         for m in marks:
             c = (m.get("c") or "").strip()
@@ -61,6 +61,9 @@ def main(path, data=None):
                 key, u = r
                 src = f"Ок {day}, {m['id']}: «{w}»"
                 if key in S:
+                    if "омограф" in S[key].get("заметка", ""):
+                        omo.append(f"{w} ({m['id']})")
+                        continue
                     if S[key]["ударение"] != u:
                         S[key]["ударение"] = u
                         S[key]["источник"] = src + " (ударение исправлено по Оку)"
@@ -79,7 +82,8 @@ def main(path, data=None):
     print("новые слова:", ", ".join(nov) or "нет")
     print("ударение исправлено:", ", ".join(ispr) or "нет")
     print("внести вручную (нет в тексте строки):", ", ".join(ruchn) or "нет")
-    return 1 if (nov or ispr or ruchn) else 0
+    print("омограф, словарь не трогаю, правка только в этом ролике:", ", ".join(omo) or "нет")
+    return 1 if (nov or ispr or ruchn or omo) else 0
 
 
 if __name__ == "__main__":
