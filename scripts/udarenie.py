@@ -58,8 +58,8 @@ def apply_v2(text, slova):
     def repl(m):
         word = m.group(0); bare = word.replace(MARK, "")
         e = slova.get(bare.lower())
-        if not e:
-            return bare
+        if not e or "омограф" in e.get("заметка", ""):
+            return word
         v = e.get("v2")
         if v is None:
             risk.append(f"{bare}: нет проверенной записи для прежней модели (нужно «{e['ударение']}»)")
